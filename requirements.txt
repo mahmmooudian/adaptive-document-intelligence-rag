@@ -9,3 +9,4 @@ pandas
 rank-bm25
 python-dotenv
 requests
+groq

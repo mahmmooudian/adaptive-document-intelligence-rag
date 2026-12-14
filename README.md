@@ -2,550 +2,737 @@
 
 # Adaptive Document Intelligence RAG
 
-### Hybrid Retrieval, Cross-Encoder Reranking & Grounded Document Question Answering
+### TurboRAG v3.1 | Adaptive Evidence Retrieval & Grounded Generation
 
-**RAG · LLM Applications · Hybrid Search · Multilingual Embeddings · Cross-Encoder Reranking · Groq**
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Hugging Face](https://img.shields.io/badge/Sentence_Transformers-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white)
+![Groq](https://img.shields.io/badge/Groq-F55036?style=for-the-badge)
+![RAG](https://img.shields.io/badge/Adaptive_RAG-6D28D9?style=for-the-badge)
 
-A document-intelligence system that transforms **PDF, DOCX, and TXT files** into a searchable knowledge layer and generates **source-grounded answers with citations** using a hybrid Retrieval-Augmented Generation pipeline.
+![Version](https://img.shields.io/badge/version-3.1-blue)
+![Status](https://img.shields.io/badge/status-technical_PoC-orange)
+![License](https://img.shields.io/github/license/mahmmooudian/adaptive-document-intelligence-rag)
 
-[Overview](#overview) ·
+**Hybrid Information Retrieval | Cross-Encoder Reranking |
+Adaptive Context Allocation | Citation-Grounded LLMs**
+
+An inspectable document intelligence system that combines
+multilingual semantic retrieval, probabilistic lexical ranking,
+adaptive evidence allocation, and grounded language model generation.
+
 [Architecture](#high-level-architecture) ·
-[Retrieval](#hybrid-retrieval) ·
-[Reranking](#cross-encoder-reranking) ·
-[Generation](#grounded-generation) ·
-[Quick Start](#quick-start) ·
-[Reference Run](#reference-run) ·
-[Limitations](#limitations)
+[Methodology](#technical-methodology) ·
+[Performance](#reference-performance) ·
+[Documentation](#engineering-documentation) ·
+[Installation](#quick-start)
 
 </div>
 
 ---
 
-## Overview
+## Executive Summary
 
-**Adaptive Document Intelligence RAG** is a technical RAG demonstrator designed for intelligent question answering over private document collections.
+Adaptive Document Intelligence RAG is a technical proof of concept
+for evidence-oriented question answering over PDF, DOCX and TXT
+documents.
 
-Instead of relying on a language model's internal knowledge alone, the system retrieves relevant evidence directly from uploaded documents and provides that evidence to the LLM before answer generation.
+Unlike a conventional chatbot that relies primarily on model
+knowledge, TurboRAG constructs an in-memory document index,
+retrieves relevant passages, refines evidence through multi-stage
+ranking, and supplies selected context to a hosted language model.
 
-The pipeline combines:
+The system is designed around five engineering objectives:
 
-- Multi-format document parsing
-- Page-aware text extraction
-- Document chunking
-- Multilingual semantic embeddings
-- BM25 lexical retrieval
-- Dense vector retrieval
-- Hybrid score fusion
-- Cross-Encoder reranking
-- Evidence deduplication
-- Grounded LLM generation
-- Source citations
-- Confidence estimation
-- Latency and token metrics
-- Streamlit-based document interaction
+- Complementary semantic and lexical retrieval.
+- Bounded cross-encoder inference.
+- Query-dependent evidence allocation.
+- Traceable document-level and page-level provenance.
+- Inspectable runtime and token-consumption metrics.
 
-The goal is to demonstrate a **transparent and inspectable RAG workflow** rather than a black-box chatbot.
+The active implementation is a standalone Python CLI application.
 
 ---
 
-## Key Capabilities
+## Problem Statement
 
-### Document Intelligence
+Conventional Retrieval-Augmented Generation pipelines face
+several architectural challenges:
 
-- PDF parsing with page awareness
-- DOCX text extraction
-- TXT ingestion
-- Document cleaning
-- Chunk generation
-- Source metadata preservation
-- Page-level citation support
-- Runtime document upload through Streamlit
-
-### Retrieval
-
-- Multilingual dense embeddings
-- In-memory semantic vector search
-- BM25 lexical retrieval
-- Hybrid dense + sparse ranking
-- Score normalization
-- Configurable retrieval weighting
-- Evidence deduplication
-
-### Reranking
-
-- Cross-Encoder relevance scoring
-- Query-document pair evaluation
-- Candidate refinement after hybrid retrieval
-- Higher-quality context selection before generation
-
-### Grounded Generation
-
-- Groq-hosted LLM inference
-- Context-constrained answer generation
-- Explicit source identifiers
-- Citation extraction
-- Retrieved-evidence traceability
-- Prompt and completion token tracking
-
-### User Experience
-
-- Streamlit interface
-- Document upload
-- Natural-language questions
-- Generated answers
-- Source references
-- Confidence information
-- Query latency metrics
-
----
-
-# High-Level Architecture
-
-```mermaid
-flowchart TD
-    A[PDF / DOCX / TXT] --> B[Document Parser]
-
-    B --> C[Text Cleaning]
-    C --> D[Page-Aware Chunking]
-
-    D --> E1[Dense Embedding Model]
-    D --> E2[BM25 Index]
-
-    E1 --> F1[Semantic Vector Search]
-    E2 --> F2[Lexical Search]
-
-    F1 --> G[Score Normalization & Hybrid Fusion]
-    F2 --> G
-
-    G --> H[Candidate Evidence]
-    H --> I[Cross-Encoder Reranking]
-
-    I --> J[Evidence Deduplication]
-    J --> K[Grounded Context]
-
-    L[User Question] --> M[Query Representation]
-    M --> F1
-    M --> F2
-    L --> I
-
-    K --> N[Groq LLM]
-    L --> N
-
-    N --> O[Grounded Answer]
-    O --> P[Citation Extraction]
-    O --> Q[Confidence & Runtime Metrics]
-```
-
-The system separates **retrieval**, **reranking**, and **generation** into distinct stages so that each component can be inspected and improved independently.
-
----
-
-## End-to-End RAG Workflow
-
-```mermaid
-flowchart LR
-    A[Upload Document] --> B[Parse Text]
-    B --> C[Create Chunks]
-    C --> D[Build Dense Representations]
-    C --> E[Build BM25 Index]
-
-    F[User Question] --> G[Hybrid Retrieval]
-
-    D --> G
-    E --> G
-
-    G --> H[Cross-Encoder Reranking]
-    H --> I[Select Evidence]
-    I --> J[Build Grounded Prompt]
-    J --> K[LLM Generation]
-    K --> L[Answer + Citations]
-```
-
----
-
-# Document Ingestion
-
-## Supported Formats
-
-The current implementation supports:
-
-| Format | Processing |
+| Challenge | Architectural Response |
 |---|---|
-| **PDF** | PyMuPDF text extraction with page awareness |
-| **DOCX** | `python-docx` document parsing |
-| **TXT** | UTF-8 plain-text loading |
+| Semantic mismatch | Multilingual dense embeddings |
+| Exact terminology and identifiers | BM25 lexical retrieval |
+| Weak initial ranking | Cross-encoder reranking |
+| Irrelevant passages | Evidence quality gate |
+| Redundant context | Jaccard-based deduplication |
+| Fixed context allocation | Query-dependent evidence selection |
+| Unsupported LLM generation | Evidence-constrained prompting |
+| Limited source traceability | Explicit source identifiers |
+| Unobservable execution | Runtime and token metrics |
+
+TurboRAG addresses these challenges through a staged retrieval
+and evidence refinement architecture.
+
+The effectiveness of individual mechanisms remains subject
+to controlled evaluation.
 
 ---
 
-## PDF Processing
+## High-Level Architecture
 
-PDF documents are parsed with **PyMuPDF**.
+```mermaid
+flowchart TB
 
-Text is extracted page by page so source metadata can retain page-level provenance.
+    subgraph INPUT["01 - Input Layer"]
+        DOC["PDF / DOCX / TXT"]
+        USER["Natural Language Query - CLI"]
+    end
 
-Conceptually:
+    subgraph INGEST["02 - Document Ingestion"]
+        PARSER["Multi-format Parser"]
+        CLEAN["Text Normalization"]
+        CHUNK["Page-aware Chunking"]
 
-```text
-PDF
- │
- ├── Page 1 ──► Text
- ├── Page 2 ──► Text
- ├── Page 3 ──► Text
- │
- └── ...
-        │
-        ▼
-   Page-Aware Chunks
+        PARSER --> CLEAN --> CHUNK
+    end
+
+    subgraph INDEX["03 - In-Memory Indexing"]
+        EMB["Sentence Transformer"]
+        TOK["Unicode Tokenization"]
+        DENSE[("Dense Embedding Matrix")]
+        BM25[("BM25 Corpus Index")]
+
+        EMB --> DENSE
+        TOK --> BM25
+    end
+
+    subgraph RETRIEVAL["04 - Hybrid Retrieval Engine"]
+        QV["Query Embedding"]
+        QT["Query Tokens"]
+
+        VECTOR["Dense Similarity"]
+        LEXICAL["BM25 Relevance"]
+
+        N1["Min-Max Normalization"]
+        N2["Min-Max Normalization"]
+
+        FUSION["Weighted Fusion - 65% / 35%"]
+        TOP20["Top-20 Candidates"]
+
+        QV --> VECTOR --> N1
+        QT --> LEXICAL --> N2
+
+        N1 --> FUSION
+        N2 --> FUSION
+
+        FUSION --> TOP20
+    end
+
+    subgraph EVIDENCE["05 - Adaptive Evidence Engine"]
+        CE["Cross-Encoder Reranking"]
+        TOP10["Top-10 Candidates"]
+        GATE["Evidence Quality Gate"]
+        DEDUP["Jaccard Deduplication"]
+        CLASSIFY["Query Complexity Classification"]
+        ADAPT["Adaptive Evidence Allocation"]
+        CONTEXT["Context Budget and Source Mapping"]
+
+        CE --> TOP10 --> GATE --> DEDUP
+        DEDUP --> ADAPT
+        CLASSIFY --> ADAPT
+        ADAPT --> CONTEXT
+    end
+
+    subgraph GENERATION["06 - Generation Interface"]
+        CHECK{"Usable Context?"}
+        PROMPT["Grounded Prompt Construction"]
+        EMPTY["Insufficient Evidence Response"]
+
+        CHECK -->|Yes| PROMPT
+        CHECK -->|No| EMPTY
+    end
+
+    subgraph EXTERNAL["External Service Boundary"]
+        GROQ["Groq Hosted LLM"]
+    end
+
+    subgraph RESPONSE["07 - Response Processing"]
+        ANSWER["Answer Text"]
+        CITE["Citation Resolution"]
+        CONF["Heuristic Confidence"]
+        METRICS["Latency and Token Metrics"]
+        OUTPUT["Final CLI Response"]
+
+        ANSWER --> CITE
+        ANSWER --> OUTPUT
+        CITE --> CONF
+        CITE --> OUTPUT
+        CONF --> OUTPUT
+        METRICS --> OUTPUT
+    end
+
+    DOC --> PARSER
+
+    CHUNK --> EMB
+    CHUNK --> TOK
+
+    USER --> QV
+    USER --> QT
+    USER --> CE
+    USER --> CLASSIFY
+
+    DENSE --> VECTOR
+    BM25 --> LEXICAL
+
+    TOP20 --> CE
+    CONTEXT --> CHECK
+    CONTEXT --> CITE
+
+    USER --> PROMPT
+    PROMPT --> GROQ
+
+    GROQ --> ANSWER
+    GROQ --> METRICS
+
+    EMPTY --> ANSWER
+    ADAPT --> CONF
+
+    classDef input fill:#334155,stroke:#94a3b8,color:#ffffff
+    classDef ingestion fill:#1e3a8a,stroke:#60a5fa,color:#ffffff
+    classDef retrieval fill:#164e63,stroke:#22d3ee,color:#ffffff
+    classDef evidence fill:#4c1d95,stroke:#a78bfa,color:#ffffff
+    classDef generation fill:#78350f,stroke:#fbbf24,color:#ffffff
+    classDef response fill:#14532d,stroke:#4ade80,color:#ffffff
+
+    class DOC,USER input
+    class PARSER,CLEAN,CHUNK ingestion
+    class EMB,TOK,DENSE,BM25,QV,QT,VECTOR,LEXICAL,N1,N2,FUSION,TOP20 retrieval
+    class CE,TOP10,GATE,DEDUP,CLASSIFY,ADAPT,CONTEXT evidence
+    class CHECK,PROMPT,EMPTY,GROQ generation
+    class ANSWER,CITE,CONF,METRICS,OUTPUT response
 ```
 
-Preserving page information improves answer traceability and makes generated citations more useful.
+The architecture represents logical layers within a single-process
+Python application, with an external hosted generation service.
+
+**Detailed architecture:** [System Architecture](docs/architecture.md)
 
 ---
 
-## DOCX Processing
+## System Characteristics
 
-Microsoft Word documents are parsed with `python-docx`.
-
-Paragraph text is extracted and normalized before chunking.
-
----
-
-## TXT Processing
-
-Plain-text documents are loaded directly using UTF-8 encoding.
-
-This keeps the ingestion path lightweight for already-clean text sources.
-
----
-
-# Chunking & Evidence Representation
-
-Documents are divided into manageable evidence units before retrieval.
-
-Each chunk retains metadata that can be used to identify its source.
-
-The chunking stage is responsible for balancing:
-
-- Retrieval precision
-- Context completeness
-- Citation granularity
-- Prompt size
-
-The current system uses page-aware chunks for document retrieval and grounding.
+| Dimension | Implementation |
+|---|---|
+| Architecture pattern | Multi-stage retrieval and generation pipeline |
+| Execution model | Single-process interactive application |
+| Document formats | PDF, DOCX, TXT |
+| Retrieval paradigm | Dense and sparse hybrid search |
+| Dense index | In-memory NumPy embedding matrix |
+| Sparse index | BM25Okapi |
+| Ranking strategy | Bi-encoder retrieval and cross-encoder reranking |
+| Evidence allocation | Rule-based adaptive selection |
+| Generation provider | Groq |
+| Provenance | Source, filename, page and chunk metadata |
+| Confidence | Composite heuristic |
+| Interface | Command-line interface |
+| Deployment maturity | Technical proof of concept |
 
 ---
 
-# Hybrid Retrieval
+## Technical Methodology
 
-The retrieval layer combines **semantic similarity** and **lexical relevance**.
+### 1. Document Ingestion
 
-This addresses a common limitation of single-retriever RAG systems.
+Documents are parsed into text and segmented into evidence units.
 
-Semantic retrieval is effective when the query and document express the same concept using different wording.
-
-BM25 performs well when exact terms, identifiers, names, or technical vocabulary matter.
-
-Combining both signals produces more robust candidate retrieval.
-
----
-
-## Dense Semantic Retrieval
-
-The embedding model is:
-
-```text
-sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
-```
-
-This model provides multilingual sentence embeddings suitable for semantic similarity.
-
-Document chunks are embedded and normalized.
-
-At query time:
+The ingestion stage supports Persian character normalization,
+whitespace normalization, document cleaning and chunk creation.
 
 ```mermaid
 flowchart LR
-    A[User Query] --> B[Embedding Model]
-    B --> C[Query Vector]
-
-    D[Chunk Embeddings] --> E[Vector Similarity]
-    C --> E
-
-    E --> F[Semantic Ranking]
+    A["PDF / DOCX / TXT"] --> B["Parser"]
+    B --> C["Text Normalization"]
+    C --> D["Chunking"]
+    D --> E["Chunks and Source Metadata"]
 ```
 
-The current implementation performs vector similarity directly in memory using **NumPy** rather than relying on an external vector database.
+| Configuration | Default |
+|---|---:|
+| Target chunk size | 180 words |
+| Maximum chunk size | 260 words |
+| Chunk overlap | 40 words |
+
+Page-level provenance is retained when available.
+
+### 2. Dense Semantic Retrieval
+
+The embedding engine uses:
+
+`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`
+
+Document and query vectors are L2-normalized.
+
+Given an embedding matrix E and normalized query vector q,
+the dense similarity vector is calculated as:
+
+$$
+s_{dense}=Eq
+$$
+
+The current implementation performs exhaustive vector scoring
+using NumPy.
+
+### 3. Sparse Lexical Retrieval
+
+BM25Okapi calculates document relevance from query-term
+frequency, corpus-level term rarity and document-length
+normalization.
+
+The conventional BM25 scoring formulation is:
+
+$$
+BM25(q,D)=\sum_{t\in q}IDF(t)
+\frac{f(t,D)(k_1+1)}
+{f(t,D)+k_1(1-b+b|D|/avgdl)}
+$$
+
+BM25 complements dense embeddings when exact terminology,
+identifiers and document-specific vocabulary are important.
+
+The implementation delegates BM25 scoring to `rank_bm25`.
+
+### 4. Hybrid Score Fusion
+
+Dense and sparse scores are independently normalized:
+
+$$
+\hat{s}_i=\frac{s_i-s_{min}}{s_{max}-s_{min}}
+$$
+
+Constant score arrays are mapped to zero.
+
+The hybrid ranking function is:
+
+$$
+H_i=0.65\hat{s}_{dense,i}+0.35\hat{s}_{BM25,i}
+$$
+
+```mermaid
+flowchart LR
+    A["Dense Similarity"] --> B["Normalization"]
+    C["BM25 Score"] --> D["Normalization"]
+
+    B --> E["Weight 0.65"]
+    D --> F["Weight 0.35"]
+
+    E --> G["Hybrid Score"]
+    F --> G
+
+    G --> H["Top-20 Candidates"]
+```
+
+The fusion weights are configured defaults rather than
+experimentally established optimal parameters.
+
+### 5. Cross-Encoder Reranking
+
+The reranking model is:
+
+`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`
+
+Unlike independent query and document embeddings,
+a cross-encoder evaluates query-passage pairs jointly.
+
+$$
+r_i=f_{\theta}(q,c_i)
+$$
+
+Up to 20 retrieved passages are evaluated and up to 10
+reranked candidates are retained.
+
+This bounds expensive pairwise model inference to a smaller
+candidate set.
+
+### 6. Evidence Quality Gate
+
+Low-value passages are removed using lexical heuristics.
+
+Remaining candidates are accepted when either relevance
+condition is satisfied:
+
+$$
+R_i\geq -5.0 \lor H_i\geq 0.25
+$$
+
+The OR condition is intentionally permissive relative to
+an AND-based gate.
+
+Threshold effectiveness requires empirical validation.
+
+### 7. Redundancy Reduction
+
+Evidence deduplication uses normalized word-set Jaccard
+similarity:
+
+$$
+J(A,B)=\frac{|A\cap B|}{|A\cup B|}
+$$
+
+A candidate is discarded when its similarity to previously
+retained evidence is at least 0.65.
+
+This reduces lexical overlap but does not guarantee
+semantic deduplication.
 
 ---
 
-## BM25 Retrieval
+## Adaptive Evidence Selection
 
-Sparse lexical retrieval is implemented using:
-
-```text
-rank_bm25.BM25Okapi
-```
-
-BM25 complements semantic search by emphasizing direct lexical overlap between the query and document chunks.
-
-This is especially useful for:
-
-- Contract identifiers
-- Product codes
-- Technical terms
-- Names
-- Exact terminology
-- Rare document-specific phrases
-
----
-
-## Hybrid Score Fusion
-
-Dense and BM25 scores are normalized before combination.
-
-The current retrieval weighting is:
-
-```text
-Dense Semantic Retrieval : 0.65
-BM25 Lexical Retrieval    : 0.35
-```
-
-Conceptually:
-
-```text
-Hybrid Score
-    =
-0.65 × Dense Score
-    +
-0.35 × BM25 Score
-```
-
-The hybrid score is used to select candidate evidence for the reranking stage.
-
-> These weights are implementation defaults rather than universally optimal retrieval parameters.
-
----
-
-# Cross-Encoder Reranking
-
-Initial retrieval prioritizes speed and recall.
-
-The candidate set is then reranked using a more computationally expensive Cross-Encoder.
-
-The reranker is:
-
-```text
-cross-encoder/mmarco-mMiniLMv2-L12-H384-v1
-```
-
-The model evaluates the query and each candidate passage jointly.
+The defining adaptive mechanism in TurboRAG v3.1 is
+query-dependent context allocation.
 
 ```mermaid
 flowchart TD
-    A[Hybrid Retrieval Candidates] --> B[Query + Passage Pairs]
-    B --> C[Cross-Encoder]
-    C --> D[Relevance Scores]
-    D --> E[Sorted Evidence]
-    E --> F[Top Context]
+    Q["User Question"] --> A{"Analytical Marker?"}
+
+    A -->|Yes| ANALYTICAL["Analytical - Up to 4"]
+    A -->|No| B{"Connector Marker?"}
+
+    B -->|Yes| MULTI["Multi-fact - Up to 3"]
+    B -->|No| C{"12 Words or Fewer?"}
+
+    C -->|Yes| SIMPLE["Simple - Up to 2"]
+    C -->|No| STANDARD["Standard - Up to 3"]
+
+    ANALYTICAL --> E["Selected Evidence"]
+    MULTI --> E
+    SIMPLE --> E
+    STANDARD --> E
+
+    E --> CONTEXT["1200-Word Evidence Budget"]
+
+    classDef decision fill:#78350f,stroke:#fbbf24,color:#ffffff
+    classDef selected fill:#4c1d95,stroke:#a78bfa,color:#ffffff
+    classDef result fill:#14532d,stroke:#4ade80,color:#ffffff
+
+    class A,B,C decision
+    class ANALYTICAL,MULTI,SIMPLE,STANDARD selected
+    class E,CONTEXT result
 ```
 
-This two-stage strategy provides a useful engineering trade-off:
+| Query Category | Maximum Evidence |
+|---|---:|
+| Simple | 2 chunks |
+| Multi-fact | 3 chunks |
+| Standard | 3 chunks |
+| Analytical | 4 chunks |
 
-**Fast Retrieval → Precise Reranking**
+The classifier uses Persian and English keyword markers,
+connectors and question length.
 
-rather than applying an expensive Cross-Encoder to the entire document collection.
+This mechanism adapts the final evidence budget, not the
+initial retrieval depth or fusion weights.
+
+Potential token-efficiency and answer-quality improvements
+remain hypotheses until evaluated through controlled studies.
 
 ---
 
-## Evidence Deduplication
+## Grounded Generation
 
-Retrieved passages may contain overlapping or redundant information.
+The selected passages are serialized into source-labeled
+context blocks and supplied to the configured Groq model.
 
-Before generation, evidence is deduplicated to reduce:
+Default generation configuration:
 
-- Repeated context
-- Prompt-token waste
-- Duplicate citations
-- Overrepresentation of a single passage
+| Parameter | Value |
+|---|---|
+| Provider | Groq |
+| Model | openai/gpt-oss-20b |
+| Temperature | 0 |
+| Maximum completion tokens | 500 |
+| Streaming | Disabled |
+| Evidence budget | 1200 words |
 
-The resulting evidence set is then passed to the generation layer.
+The model is instructed to answer using supplied evidence
+and cite factual claims.
 
----
+If context is empty, the application returns an
+insufficient-evidence response without making a generation call.
 
-# Grounded Generation
-
-Answer generation uses the **Groq API**.
-
-The default model configuration is:
-
-```text
-openai/gpt-oss-20b
-```
-
-The LLM receives:
-
-1. The user's question
-2. Retrieved and reranked evidence
-3. Source identifiers
-4. Grounding instructions
-
-The generation layer is instructed to answer using retrieved context rather than unsupported external assumptions.
-
-```mermaid
-flowchart TD
-    A[User Question] --> D[Grounded Prompt]
-    B[Selected Evidence] --> D
-    C[Source Metadata] --> D
-
-    D --> E[Groq LLM]
-
-    E --> F[Generated Answer]
-    F --> G[Source Citations]
-```
-
----
-
-## Source Citations
-
-Evidence blocks receive source identifiers such as:
+### Evidence Provenance
 
 ```text
 [SOURCE_1]
-[SOURCE_2]
-[SOURCE_3]
+Document: example.pdf
+Page: 3
+Chunk: 7
+
+Content:
+Selected supporting evidence.
 ```
 
-The generated answer can reference these identifiers.
+The example illustrates the source representation.
 
-The application extracts source references from generated output and maps them back to retrieved evidence.
+Generated citation identifiers are resolved against known
+source metadata.
 
-Citation parsing supports source-ID patterns used in the grounded-generation prompt.
-
-This improves traceability between generated claims and document evidence.
-
----
-
-## Grounding Philosophy
-
-The system follows a simple principle:
-
-> **Retrieve evidence first. Generate second.**
-
-The LLM is used as a synthesis layer rather than as the primary source of document-specific knowledge.
-
-This design reduces—but does not eliminate—the risk of unsupported generation.
+This mechanism improves traceability but does not
+independently verify factual entailment.
 
 ---
 
-# Confidence & Runtime Metrics
+## Confidence Estimation
 
-The application exposes additional metadata alongside generated answers.
+The diagnostic confidence heuristic combines retrieval
+relevance, reranker output and citation coverage.
 
-This includes:
+$$
+C=0.45H+0.40\sigma(R+3)+0.15S
+$$
 
-- Retrieval latency
-- Reranking latency
-- Generation latency
-- Total query time
-- Prompt tokens
-- Completion tokens
-- Total tokens
-- Confidence estimate
+Where:
 
-The confidence value is a **demonstration heuristic** derived from retrieval and reranking signals.
+- H is the clipped hybrid score of the first selected passage.
+- R is the cross-encoder score of that passage.
+- S is the ratio of resolved sources to selected evidence.
+- Sigma denotes the logistic sigmoid function.
 
-It should not be interpreted as a calibrated probability that an answer is factually correct.
+| Confidence Label | Score |
+|---|---|
+| High | C >= 0.70 |
+| Medium | 0.45 <= C < 0.70 |
+| Low | C < 0.45 |
+
+Empty evidence produces a Low label with a zero score.
+
+The score is not a calibrated probability of correctness.
 
 ---
 
-# Reference Run
+## Execution Sequence
 
-A documented reference execution used:
+```mermaid
+sequenceDiagram
+    actor User
+    participant CLI as Pipeline Orchestrator
+    participant RET as Hybrid Retriever
+    participant CE as Cross Encoder
+    participant E as Evidence Engine
+    participant G as Groq API
 
-```text
-test_document.pdf
+    User->>CLI: Provide document path
+    CLI->>CLI: Parse and chunk document
+    CLI->>RET: Build dense and sparse indexes
+
+    loop Interactive Questions
+        User->>CLI: Ask question
+        CLI->>RET: Hybrid retrieval
+        RET-->>CLI: Up to 20 candidates
+
+        CLI->>CE: Rerank query-passage pairs
+        CE-->>CLI: Up to 10 candidates
+
+        CLI->>E: Filter and deduplicate
+        E->>E: Classify query
+        E->>E: Allocate adaptive evidence
+        E-->>CLI: Selected context and sources
+
+        alt Context available
+            CLI->>G: Grounded prompt
+            G-->>CLI: Generated response
+        else Empty context
+            CLI->>CLI: Insufficient evidence response
+        end
+
+        CLI->>CLI: Resolve citations and confidence
+        CLI-->>User: Answer, sources and metrics
+    end
 ```
 
-### Document Processing
+---
 
-| Metric | Result |
-|---|---:|
-| Pages | **14** |
-| Extracted characters | **21,073** |
-| Generated chunks | **25** |
+## Reference Performance
 
-### Query Performance
+The previously documented reference execution used
+`test_document.pdf`.
 
-| Stage | Time |
-|---|---:|
-| Hybrid Retrieval | **0.019 s** |
-| Cross-Encoder Reranking | **2.523 s** |
-| LLM Generation | **1.615 s** |
-| Total Query Time | **4.164 s** |
+<div align="center">
 
-### Token Usage
+| Document Pages | Generated Chunks | Query Latency | Total Tokens |
+|:---:|:---:|:---:|:---:|
+| 14 | 25 | 4.164 s | 1,429 |
+
+</div>
+
+### Latency Breakdown
+
+| Stage | Duration | Share |
+|---|---:|---:|
+| Hybrid retrieval | 0.019 s | 0.46% |
+| Cross-encoder reranking | 2.523 s | 60.59% |
+| LLM generation | 1.615 s | 38.78% |
+| Residual overhead | 0.007 s | 0.17% |
+| **Total** | **4.164 s** | **100%** |
+
+```mermaid
+pie showData
+    title Reference Query Latency
+    "Hybrid Retrieval" : 0.019
+    "Cross-Encoder Reranking" : 2.523
+    "LLM Generation" : 1.615
+    "Residual Overhead" : 0.007
+```
+
+### Token Consumption
 
 | Metric | Tokens |
 |---|---:|
-| Prompt | **1,355** |
-| Completion | **74** |
-| Total | **1,429** |
+| Prompt | 1355 |
+| Completion | 74 |
+| Total | 1429 |
 
-The reference run produced a grounded answer with document-source citations.
+Cross-encoder reranking represents approximately 60.6%
+of the reported query latency in this reference execution.
 
-> These measurements represent one development run and are not presented as formal performance benchmarks. Runtime depends on hardware, network latency, model availability, document size, and query complexity.
+These measurements originate from a single previously
+documented development run. They have not been independently
+reproduced during this documentation revision and should
+not be interpreted as formal benchmarks.
+
+[Detailed Evaluation Protocol](docs/validation.md)
 
 ---
 
-## Streamlit Interface
+## Computational Complexity
 
-The project includes a Streamlit application for interactive document Q&A.
+Let N denote the number of indexed chunks, d the embedding
+dimension, K the retrieval depth and M the reranked depth.
 
-The interface supports:
+| Operation | Scaling Behavior |
+|---|---|
+| Dense vector storage | O(Nd) |
+| Exhaustive vector scoring | O(Nd) |
+| Hybrid score sorting | O(N log N) |
+| Cross-encoder inference | K pair evaluations |
+| Reranker sorting | O(K log K) |
+| Greedy deduplication | O(M^2) pair comparisons |
 
-- Document upload
-- Document processing
-- Natural-language questions
-- Grounded answer generation
-- Citation display
-- Confidence reporting
-- Runtime metrics
+Additional costs include model inference, lexical scoring,
+token processing and external generation latency.
 
-Uploaded files can be stored as runtime working copies in:
+---
+
+## Engineering Trade-offs
+
+| Decision | Benefit | Limitation |
+|---|---|---|
+| Hybrid retrieval | Complementary relevance signals | Fixed fusion weights |
+| In-memory indexing | Minimal infrastructure | Limited corpus scalability |
+| Cross-encoder reranking | Joint relevance estimation | Additional inference cost |
+| Adaptive evidence | Query-dependent context | Heuristic classification |
+| Jaccard deduplication | Reduced lexical redundancy | Limited semantic awareness |
+| Hosted LLM | No local generative model | External dependency |
+| Source identifiers | Traceable evidence | No semantic verification |
+| Heuristic confidence | Inspectable diagnostic signal | Uncalibrated correctness |
+
+[Architecture Decision Records](docs/design-decisions.md)
+
+---
+
+## Repository Structure
 
 ```text
-.turborag_uploads/
+adaptive-document-intelligence-rag/
+|
+|-- demo_turborag.py
+|-- app.py
+|-- requirements.txt
+|-- README.md
+|-- LICENSE
+|-- .env.example
+|-- .gitignore
+|-- test_document.pdf
+|
+|-- core/
+|   |-- __init__.py
+|   `-- core/
+|       |-- parser.py
+|       |-- cleaner.py
+|       |-- chunker.py
+|       |-- embeddings.py
+|       |-- retriever.py
+|       |-- reranker.py
+|       `-- context_builder.py
+|
+|-- llm/
+|   |-- __init__.py
+|   `-- generator.py
+|
+|-- models/
+|   |-- __init__.py
+|   `-- schemas.py
+|
+|-- utils/
+|   |-- __init__.py
+|   `-- metrics.py
+|
+|-- data/
+|   `-- .gitkeep
+|
+`-- docs/
+    |-- architecture.md
+    |-- data-flow.md
+    |-- design-decisions.md
+    `-- validation.md
 ```
 
-This directory is part of the application's runtime workflow rather than the retrieval architecture itself.
+### Implementation Boundaries
+
+- `demo_turborag.py` contains the active executable pipeline.
+- `core/core/` contains reusable component implementations.
+- `models/schemas.py` defines shared data structures.
+- `llm/generator.py` provides a preliminary generation abstraction.
+- `app.py` and `utils/metrics.py` are placeholders.
+
+The modular components are not established as the active
+standalone runtime architecture.
 
 ---
 
-# Quick Start
+## Technology Stack
 
-## 1. Clone the Repository
+| Layer | Technology |
+|---|---|
+| Programming language | Python |
+| Numerical computation | NumPy |
+| PDF extraction | PyMuPDF |
+| Word extraction | python-docx |
+| Embedding framework | Sentence Transformers |
+| Sparse retrieval | rank-bm25 |
+| Reranking | Sentence Transformers CrossEncoder |
+| LLM inference | Groq SDK |
+| Configuration | python-dotenv |
+| Interaction | Python CLI |
+| Documentation | Markdown and Mermaid |
+
+---
+
+## Quick Start
+
+### Clone
 
 ```bash
 git clone https://github.com/mahmmooudian/adaptive-document-intelligence-rag.git
 cd adaptive-document-intelligence-rag
 ```
 
----
-
-## 2. Create a Virtual Environment
-
 ### Windows PowerShell
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-### Windows Command Prompt
-
-```cmd
-python -m venv .venv
-.venv\Scripts\activate.bat
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 ### Linux / macOS
@@ -553,293 +740,138 @@ python -m venv .venv
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
----
+### Configure Environment
 
-## 3. Install Dependencies
+Create a `.env` file in the repository root:
 
-If the repository contains `requirements.txt`:
-
-```bash
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-The core implementation relies on:
-
-```text
-numpy
-pymupdf
-python-docx
-python-dotenv
-groq
-rank-bm25
-sentence-transformers
-streamlit
-```
-
----
-
-## 4. Configure Groq
-
-Create a local `.env` file:
-
-```env
-GROQ_API_KEY=your_groq_api_key
+```dotenv
+GROQ_API_KEY=your_api_key
 GROQ_MODEL=openai/gpt-oss-20b
 ```
 
-> Never commit API keys or secrets to Git.
+Never commit API credentials.
 
----
+### Run the Application
 
-## 5. Run the CLI Demonstrator
+Windows:
+
+```powershell
+.\.venv\Scripts\python.exe demo_turborag.py
+```
+
+Linux / macOS:
 
 ```bash
 python demo_turborag.py
 ```
 
-On Windows, the development workflow can also be executed with:
+Provide a supported document path and ask natural-language
+questions through the interactive terminal.
 
-```powershell
-python -B .\demo_turborag.py
-```
+Enter `exit` or `quit` to finish the session.
 
----
-
-## 6. Run the Streamlit Application
-
-```bash
-streamlit run app.py
-```
-
-Streamlit will provide a local browser interface for document upload and question answering.
+The embedding and reranking models may require downloads
+on first use. Hosted generation requires internet access
+and valid Groq credentials.
 
 ---
 
-## Development Validation
+## Engineering Documentation
 
-Python files can be syntax-checked before execution:
-
-```bash
-python -m py_compile demo_turborag.py
-python -m py_compile app.py
-```
-
----
-
-# Technology Stack
-
-| Area | Technology |
+| Document | Technical Coverage |
 |---|---|
-| **Language** | Python |
-| **PDF Parsing** | PyMuPDF |
-| **DOCX Parsing** | python-docx |
-| **Dense Embeddings** | Sentence Transformers |
-| **Embedding Model** | `paraphrase-multilingual-MiniLM-L12-v2` |
-| **Vector Similarity** | NumPy |
-| **Sparse Retrieval** | BM25 / `rank-bm25` |
-| **Reranking** | Sentence Transformers CrossEncoder |
-| **Reranker Model** | `mmarco-mMiniLMv2-L12-H384-v1` |
-| **LLM Provider** | Groq |
-| **Default LLM** | `openai/gpt-oss-20b` |
-| **Environment Config** | python-dotenv |
-| **Interface** | Streamlit |
+| [System Architecture](docs/architecture.md) | High-level and low-level architecture, sequence diagrams, mathematical foundations |
+| [Data Flow Architecture](docs/data-flow.md) | Data contracts, indexing, evidence lifecycle and trust boundaries |
+| [Engineering Decisions](docs/design-decisions.md) | Architecture decision records, trade-offs and engineering risks |
+| [Testing and Validation](docs/validation.md) | Reference execution, evaluation metrics, proposed tests and benchmark methodology |
 
 ---
 
-## Project Structure
+## Security and Trust Boundaries
 
-```text
-adaptive-document-intelligence-rag/
-│
-├── app.py
-├── demo_turborag.py
-├── test_document.pdf
-├── requirements.txt
-├── README.md
-│
-└── .turborag_uploads/
-    └── runtime document copies
+```mermaid
+flowchart LR
+    subgraph LOCAL["Local Application"]
+        A["Document"]
+        B["Local Retrieval"]
+        C["Selected Evidence"]
+        A --> B --> C
+    end
+
+    subgraph REMOTE["External Provider"]
+        D["Groq API"]
+    end
+
+    C -->|"Question and evidence"| D
+    D -->|"Generated answer"| E["Local Response Processing"]
+
+    classDef local fill:#1e3a8a,stroke:#60a5fa,color:#ffffff
+    classDef external fill:#78350f,stroke:#fbbf24,color:#ffffff
+
+    class A,B,C,E local
+    class D external
 ```
 
-`demo_turborag.py` contains the core technical RAG demonstration.
+Document ingestion, embedding, lexical retrieval and reranking
+operate within the local application.
 
-`app.py` exposes the workflow through a Streamlit interface.
+Selected evidence and user questions are transmitted externally
+during hosted LLM generation.
 
-`.turborag_uploads/` is generated or used during interactive upload workflows.
+The current implementation does not establish:
 
----
+- Authentication and authorization.
+- Multi-tenant isolation.
+- Dedicated prompt-injection defenses.
+- Semantic citation verification.
+- Production observability.
+- Persistent encrypted document storage.
 
-# Engineering Principles
-
-## Hybrid Retrieval
-
-Dense and sparse retrieval compensate for each other's weaknesses.
-
-Semantic similarity improves conceptual matching, while BM25 protects exact terminology and identifier retrieval.
-
----
-
-## Retrieval Before Generation
-
-Document-specific knowledge comes from retrieved evidence rather than from unconstrained model memory.
+Evaluate the provider's data-handling policies before using
+confidential or regulated documents.
 
 ---
 
-## Multi-Stage Ranking
+## Limitations and Research Directions
 
-The pipeline separates:
+### Current Limitations
 
-**Fast Candidate Retrieval → Precise Cross-Encoder Reranking**
+- Session-local in-memory indexes.
+- Fixed hybrid fusion weights.
+- Heuristic query classification.
+- No dedicated OCR pipeline.
+- No established formal retrieval evaluation suite.
+- Uncalibrated confidence scores.
+- Unpinned dependency versions.
+- External generation dependency.
+- Incomplete modular integration.
+- No implemented Streamlit interface in `app.py`.
 
-to balance latency and relevance.
+### Proposed Development Roadmap
 
----
+```mermaid
+flowchart LR
+    A["Current PoC"] --> B["Modular Integration"]
+    B --> C["Automated Evaluation"]
+    C --> D["Persistent Retrieval"]
+    D --> E["Application and Security Layers"]
 
-## Citation Traceability
+    classDef current fill:#14532d,stroke:#4ade80,color:#ffffff
+    classDef future fill:#334155,stroke:#94a3b8,color:#ffffff
 
-Retrieved passages retain source metadata so generated answers can reference the evidence used for synthesis.
+    class A current
+    class B,C,D,E future
+```
 
----
+Future work includes retrieval ablation studies,
+adaptive-depth retrieval, confidence calibration,
+persistent vector indexing, automated regression tests,
+and application-level security.
 
-## Multilingual Retrieval
-
-Multilingual embedding and reranking models allow the system to handle queries and documents beyond English-only workflows.
-
----
-
-## Transparent Metrics
-
-Latency and token information are exposed to make system behavior easier to inspect and optimize.
-
----
-
-## Minimal Infrastructure
-
-The current PoC intentionally uses in-memory vector similarity instead of requiring an external vector database.
-
-This reduces setup complexity and keeps the retrieval architecture easy to inspect.
-
----
-
-# Security & Data Considerations
-
-Document parsing, chunking, embedding, BM25 retrieval, vector similarity, and reranking are performed within the application workflow.
-
-However, selected document evidence is sent to the configured **Groq-hosted LLM** during answer generation.
-
-Users working with confidential or regulated documents should evaluate:
-
-- External API data policies
-- Organizational privacy requirements
-- Data-retention policies
-- Access controls
-- Document sensitivity
-
-before using hosted LLM generation.
-
----
-
-# Limitations
-
-Adaptive Document Intelligence RAG is currently a **technical demonstrator / proof of concept**, not a production document-management platform.
-
-Current limitations include:
-
-- Vector embeddings are stored and searched in memory.
-- No persistent vector database is used.
-- Indexes are rebuilt when documents are reprocessed.
-- The current supported formats are PDF, DOCX, and TXT.
-- Image-only scanned documents do not have a dedicated OCR pipeline.
-- Retrieval quality depends on chunking and source-document quality.
-- Hybrid retrieval weights are manually configured.
-- Confidence is heuristic rather than statistically calibrated.
-- No formal RAG benchmark suite is currently integrated.
-- The Streamlit application is a demonstration interface.
-- Authentication and user authorization are not implemented.
-- Production observability and tracing are not implemented.
-- The system depends on external Groq availability for generation.
-- Generated answers can still contain unsupported statements and should be verified against cited evidence.
-
-These limitations are documented explicitly to distinguish the current research / engineering prototype from a production RAG platform.
-
----
-
-## Roadmap
-
-Future development can extend the project toward a more advanced document-intelligence platform.
-
-### Retrieval
-
-- Hierarchical parent / child retrieval
-- Persistent vector indexing
-- Larger-scale document collections
-- Adaptive retrieval-depth selection
-- Improved score calibration
-- Advanced query rewriting
-
-### Document Intelligence
-
-- OCR for scanned documents
-- Rich table extraction
-- Document-structure awareness
-- Multi-document reasoning
-- Metadata filtering
-
-### RAG Quality
-
-- Automated retrieval evaluation
-- Faithfulness metrics
-- Answer-relevancy evaluation
-- Citation-quality evaluation
-- Groundedness verification
-- Hallucination detection
-
-### Architecture
-
-- Hierarchical RAG
-- Graph-enhanced retrieval
-- Hybrid graph + vector reasoning
-- Agentic document workflows
-- Tool-based query routing
-
-### Engineering
-
-- Persistent vector database
-- REST API
-- Automated tests
-- CI/CD
-- Structured logging
-- RAG observability
-- Containerized deployment
-- Authentication
-- Production-ready configuration management
-
----
-
-## Project Status
-
-**Working Technical Demonstrator**
-
-The current system implements:
-
-- PDF / DOCX / TXT ingestion
-- Page-aware document processing
-- Multilingual embeddings
-- Dense semantic retrieval
-- BM25 retrieval
-- Hybrid ranking
-- Cross-Encoder reranking
-- Evidence deduplication
-- Grounded Groq generation
-- Source citations
-- Confidence heuristics
-- Runtime and token metrics
-- Streamlit interaction
-
-The project is designed as a foundation for progressively more advanced **document-intelligence and adaptive RAG architectures**.
+These are proposed extensions, not implemented capabilities.
 
 ---
 
@@ -847,25 +879,24 @@ The project is designed as a foundation for progressively more advanced **docume
 
 **Amir Mohammad Mahmoudian**
 
-AI Engineer focused on **LLM applications, Retrieval-Augmented Generation, deep learning, applied AI, and ML systems**.
+AI Engineer focused on Retrieval-Augmented Generation,
+LLM applications, intelligent agents, machine learning,
+and applied AI systems.
 
-[GitHub](https://github.com/mahmmooudian) ·
-[LinkedIn](https://www.linkedin.com/in/amirmohmmadmahmoudian)
-
----
+[GitHub](https://github.com/mahmmooudian) |
+[LinkedIn](https://www.linkedin.com/in/amirmohmmadmahmoudian/) |
+[Portfolio](https://mahmmooudian.github.io/)
 
 ## License
 
-See the repository license for usage and distribution terms.
+See [LICENSE](LICENSE) for usage and distribution terms.
 
 ---
 
 <div align="center">
 
-### Retrieval × Reranking × Grounded Generation
+### Retrieve. Refine. Adapt. Generate.
 
-**Building intelligent document systems that connect LLMs to verifiable evidence.**
-
-If this project is useful to your work or research, consider giving the repository a ⭐.
+**Evidence-oriented intelligence through inspectable AI architecture.**
 
 </div>
